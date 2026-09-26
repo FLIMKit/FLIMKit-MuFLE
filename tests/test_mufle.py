@@ -45,3 +45,12 @@ def test_array_accessor_passthrough():
     assert stack.shape == data.shape
     assert tcspc is None
     assert np.allclose(out_wl, wl)
+
+
+def test_results_figure_follows_the_text_colour():
+    import matplotlib
+    from flimkit_mufle.results import theme_colours
+    with matplotlib.rc_context({'text.color': 'white'}):
+        assert theme_colours() == ('black', 'white')
+    with matplotlib.rc_context({'text.color': 'black'}):
+        assert theme_colours() == ('white', 'black')

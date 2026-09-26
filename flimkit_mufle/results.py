@@ -16,6 +16,14 @@ def _summary_lines(result, truth):
     return '\n'.join(lines)
 
 
+def theme_colours():
+    import matplotlib
+    from matplotlib.colors import to_rgb
+    if sum(to_rgb(matplotlib.rcParams['text.color'])) > 1.5:
+        return 'black', 'white'
+    return 'white', 'black'
+
+
 def show_results(parent, result, truth=None, title='MuFLE'):
     import tkinter as tk
     from matplotlib.figure import Figure
@@ -24,8 +32,11 @@ def show_results(parent, result, truth=None, title='MuFLE'):
     win = tk.Toplevel(parent)
     win.title(title)
 
-    fig = Figure(figsize=(7, 4.5), dpi=100)
-    ax = fig.add_subplot(111)
+    bg, fg = theme_colours()
+    fig = Figure(figsize=(7, 4.5), dpi=100, facecolor=bg)
+    ax = fig.add_subplot(111, facecolor=bg)
+    for spine in ax.spines.values():
+        spine.set_color('0.6')
     wl = result['wavelengths']
     for k, spectrum in enumerate(result['spectra']):
         tau_ns = result['taus'][k] * 1e9
@@ -35,7 +46,7 @@ def show_results(parent, result, truth=None, title='MuFLE'):
             ax.plot(truth['wavelengths'], spectrum, '--', color='0.6', linewidth=1)
     ax.set_xlabel('wavelength (nm)')
     ax.set_ylabel('emission amplitude')
-    ax.legend(loc='best', fontsize=8)
+    ax.legend(loc='best', fontsize=8, facecolor=bg, edgecolor='0.6', labelcolor=fg)
     fig.tight_layout()
 
     canvas = FigureCanvasTkAgg(fig, master=win)
