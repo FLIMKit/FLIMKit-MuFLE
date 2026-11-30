@@ -105,6 +105,7 @@ def fitMufle(data, wavelengths, tcspc_res, irf, n_components,
         return a_w @ coeffs - d_w
 
     fit = least_squares(residual, p0, bounds=(lo, hi), max_nfev=max_nfev)
+    residual(fit.x)
 
     taus = 10.0 ** fit.x
     order = np.argsort(taus)

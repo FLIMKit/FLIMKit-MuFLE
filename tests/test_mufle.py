@@ -54,3 +54,34 @@ def test_results_figure_follows_the_text_colour():
         assert theme_colours() == ('black', 'white')
     with matplotlib.rc_context({'text.color': 'black'}):
         assert theme_colours() == ('white', 'black')
+
+
+class _OneBasedReader:
+    n_channels = 2
+    tcspc_res = 1e-11
+    rows = {1: np.full(4, 1.0), 2: np.full(4, 9.0)}
+
+    def summed_decay(self, channel=None):
+        if channel is None or int(channel) < 1:
+            return self.rows[2]
+        return self.rows[int(channel)]
+
+
+class _ActiveIdReader(_OneBasedReader):
+    _active = [1, 2]
+
+    def summed_decay(self, channel=None):
+        pos = self._active.index(channel) if channel in self._active else int(channel)
+        return list(self.rows.values())[pos]
+
+
+def test_every_channel_is_read_once_on_one_based_readers():
+    from flimkit_mufle.accessor import spectral_stack
+    _, stack, _ = spectral_stack(_OneBasedReader())
+    assert stack[:, 0].tolist() == [1.0, 9.0]
+
+
+def test_every_channel_is_read_once_on_ptu_style_readers():
+    from flimkit_mufle.accessor import spectral_stack
+    _, stack, _ = spectral_stack(_ActiveIdReader())
+    assert stack[:, 0].tolist() == [1.0, 9.0]

@@ -13,7 +13,9 @@ Each component is a smooth emission spectrum (cubic B-splines over wavelength)
 multiplied by an IRF-reconvolved single-exponential decay. Lifetimes are fitted by
 non-linear least squares. The spectral amplitudes are solved by non-negative least
 squares inside each step (variable projection), so spectra come out non-negative
-without extra constraints. Poisson weighting is used throughout.
+without extra constraints. Each bin is weighted by one over the square root of its
+observed count (Neyman weighting, an approximation to Poisson that is biased low
+when counts are small).
 
 ## Install
 
